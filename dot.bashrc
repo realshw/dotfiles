@@ -8,6 +8,13 @@
 # Clear any inherited prompt hooks
 PROMPT_COMMAND=()
 
+# Drop inherited aliases before defining functions, so alias expansion cannot shadow or break them
+unalias -a
+
+# Use functions rather than aliases: alias expansion happens at parse time in command position, so
+# `$cmd` and non-interactive shells miss aliases, aliases shadow same-named functions, and an
+# existing alias can even make `ls() { ...; }` fail with a syntax error
+
 # Colorize ls output
 ls() { command ls --color=auto "$@"; }
 
@@ -25,5 +32,3 @@ PS1='\[\033]0;\h:$PWD\007\033[0;1;36m\]\h:$PWD \[\033[0;1;$(($??31:32))m\]\$ \[\
 # Source machine-local overrides if present
 [ -f ~/.bashrc.local ] && . ~/.bashrc.local
 
-# Drop any aliases inherited from the parent environment
-unalias -a
